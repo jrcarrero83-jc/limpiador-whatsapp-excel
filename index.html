@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <!-- Google tag (gtag.js) -->
+    <script>
+      const ga = document.createElement('script');
+      ga.async = true;
+      ga.src = 'https://www.googletagmanager.com/gtag/js?id=G-F036MCFER4';
+      document.head.appendChild(ga);
+
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-F036MCFER4');
+    </script>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Limpiar y Formatear Números para WhatsApp Masivo en Excel y CSV</title>
+    <meta name="description" content="Formatea listas de teléfonos para WhatsApp Masivo en segundos. Agrega código de país, elimina guiones, espacios, duplicados y números inválidos. 100% privado.">
+    
+    <script>
+        const s1 = document.createElement('script');
+        s1.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+        document.head.appendChild(s1);
+    </script>
+
+    <style>
+        :root {
+            --primary: #128c7e;
+            --primary-hover: #075e54;
+            --bg: #f0f2f5;
+            --card: #ffffff;
+            --text: #111b21;
+            --muted: #667781;
+            --border: #d1d7db;
+        }
+        * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+        body { background: var(--bg); color: var(--text); margin: 0; padding: 20px; line-height: 1.5; }
+        .container { max-width: 860px; margin: 0 auto; }
+        header { text-align: center; margin-bottom: 24px; }
+        h1 { color: var(--primary-hover); font-size: 1.85rem; margin: 10px 0 8px; }
+        .badge { display: inline-block; background: #dcf8c6; color: #075e54; padding: 5px 14px; border-radius: 20px; font-size: 0.85rem; font-weight: 600; }
+        .card { background: var(--card); border-radius: 12px; padding: 26px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); margin-bottom: 20px; }
+        
+        .grid-inputs { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 16px; }
+        label { display: block; font-weight: 600; font-size: 0.9rem; margin-bottom: 6px; color: var(--primary-hover); }
+        select, input[type="text"], textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.95rem;
+        }
+        textarea { height: 130px; resize: vertical; font-family: monospace; }
+
+        .drop-zone {
+            border: 2px dashed var(--primary);
+            border-radius: 10px;
+            padding: 24px 16px;
+            text-align: center;
+            cursor: pointer;
+            background: #f7fcfb;
+            margin-top: 12px;
+        }
+        .drop-zone:hover { background: #e8f8f5; }
+        input[type="file"] { display: none; }
+
+        .options { display: flex; flex-wrap: wrap; gap: 14px; margin: 16px 0; }
+        .opt-check { display: flex; align-items: center; gap: 8px; font-size: 0.9rem; cursor: pointer; }
+        .opt-check input { width: 17px; height: 17px; accent-color: var(--primary); }
+
+        .btn {
+            width: 100%;
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 15px;
+            font-size: 1.05rem;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .btn:hover { background: var(--primary-hover); }
+        .btn-green { background: #107c41; margin-top: 12px; }
+        .btn-green:hover { background: #0b5c2f; }
+
+        .results { display: none; margin-top: 22px; }
+        .stats-bar { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+        .stat-pill { background: #e8f8f5; border: 1px solid #a3e4d7; padding: 6px 12px; border-radius: 6px; font-size: 0.85rem; font-weight: 600; color: #0e6251; }
+        
+        table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+        th, td { border: 1px solid var(--border); padding: 8px; text-align: left; }
+        th { background: #f0f2f5; }
+
+        .paywall {
+            display: none;
+            background: #fffbeb;
+            border: 2px solid #f59e0b;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 18px;
+            text-align: center;
+        }
+        .paywall h3 { color: #b45309; margin-top: 0; }
+        .pay-btn {
+            display: inline-block;
+            background: #d97706;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+            margin-top: 8px;
+        }
+        .pay-btn:hover { background: #b45309; }
+        .seo-text { font-size: 0.92rem; color: #475569; }
+        .seo-text h2 { font-size: 1.2rem; color: var(--text); margin-top: 16px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <span class="badge">💬 100% Privado: Tus listas de clientes nunca se suben a ningún servidor</span>
+        <h1>Formateador y Validador de Números para WhatsApp</h1>
+        <p style="color: var(--muted); margin: 0;">Limpia, valida y agrega el código de país a tus contactos en Excel o CSV listos para envíos masivos.</p>
+    </header>
+
+    <div class="card">
+        <div class="grid-inputs">
+            <div>
+                <label for="countryCode">1. Código de País por defecto:</label>
+                <select id="countryCode">
+                    <option value="505">🇳🇮 Nicaragua (+505)</option>
+                    <option value="52">🇲🇽 México (+52)</option>
+                    <option value="57">🇨🇴 Colombia (+57)</option>
+                    <option value="1">🇺🇸 EE.UU. / Canadá (+1)</option>
+                    <option value="34">🇪🇸 España (+34)</option>
+                    <option value="54">🇦🇷 Argentina (+54)</option>
+                    <option value="56">🇨🇱 Chile (+56)</option>
+                    <option value="51">🇵🇪 Perú (+51)</option>
+                    <option value="506">🇨🇷 Costa Rica (+506)</option>
+                    <option value="502">🇬🇹 Guatemala (+502)</option>
+                    <option value="503">🇸🇻 El Salvador (+503)</option>
+                    <option value="504">🇭🇳 Honduras (+504)</option>
+                    <option value="507">🇵🇦 Panamá (+507)</option>
+                    <option value="">🌐 No agregar (ya traen código)</option>
+                </select>
+            </div>
+            <div>
+                <label for="minDigits">2. Mínimo de dígitos válidos (con país):</label>
+                <input type="text" id="minDigits" value="10" placeholder="Ej. 10 u 11">
+            </div>
+        </div>
+
+        <label for="rawNumbers">3. Pega tus números aquí (uno por línea) O sube un Excel/CSV:</label>
+        <textarea id="rawNumbers" placeholder="Ejemplo:
++505 8888-9999
+(505) 7777 6666
+8555-4433
+0050584443322"></textarea>
+
+        <div class="drop-zone" id="dropZone">
+            <strong style="color: var(--primary-hover);">📂 O haz clic aquí para cargar un archivo Excel (.xlsx, .xls) o CSV</strong>
+            <input type="file" id="fileInput" accept=".xlsx,.xls,.csv">
+        </div>
+        <div id="fileLoadedName" style="margin-top: 8px; font-size: 0.9rem; font-weight: 600; color: var(--primary-hover);"></div>
+
+        <div class="options">
+            <label class="opt-check"><input type="checkbox" id="optDedup" checked> Eliminar números repetidos</label>
+            <label class="opt-check"><input type="checkbox" id="optPlus"> Incluir símbolo "+" al inicio</label>
+            <label class="opt-check"><input type="checkbox" id="optRemoveZero" checked> Quitar ceros iniciales (0 o 00)</label>
+        </div>
+
+        <button class="btn" id="processBtn">Limpiar y Formatear Números Ahora</button>
+
+        <div class="results" id="resultsBox">
+            <div class="stats-bar">
+                <span class="stat-pill">✅ Válidos limpios: <span id="validCount">0</span></span>
+                <span class="stat-pill" style="background:#fef2f2; border-color:#fecaca; color:#991b1b;">❌ Inválidos/Repetidos descartados: <span id="invalidCount">0</span></span>
+            </div>
+
+            <div style="overflow-x: auto;">
+                <table id="previewTable">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Número Formateado (Listo para WhatsApp)</th>
+                            <th>Enlace Directo</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+
+            <button class="btn btn-green" id="downloadBtn">Descargar Excel Limpio (.xlsx)</button>
+
+            <div class="paywall" id="paywallBox">
+                <h3>🔒 Lista Grande Detectada (<span id="extraCount">0</span> contactos adicionales)</h3>
+                <p>La versión gratuita descarga hasta <strong>50 contactos limpios</strong> por lista. Para exportar bases de datos completas de miles de clientes sin límites, desbloquea la versión Pro:</p>
+                <button id="payBtn" class="pay-btn">Desbloquear Exportación Ilimitada ($7 USD - PayPal)</button>
+                <p style="font-size: 0.85rem; color: #92400e; margin-top: 10px;">Tras pagar, envía tu comprobante para recibir tu código de activación al instante.</p>
+                <p style="font-size: 0.8rem; color: var(--muted); margin-top: 6px;">¿Ya tienes tu código? <a href="#" id="unlockBtn">Ingresar código aquí</a></p>
+            </div>
+        </div>
+    </div>
+
+    <div class="card seo-text">
+        <h2>¿Cómo preparar una base de datos de Excel para WhatsApp Masivo?</h2>
