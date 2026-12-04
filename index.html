@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <!-- Google tag (gtag.js) -->
+    <meta name="google-site-verification" content="ZsUQM9jK0XewpjDToAOe6UEjtcRKyCcLXijj3tVYkDk" />
     <script>
       const ga = document.createElement('script');
       ga.async = true;
@@ -211,3 +211,157 @@
 
     <div class="card seo-text">
         <h2>¿Cómo preparar una base de datos de Excel para WhatsApp Masivo?</h2>
+        <p>Las herramientas de envío masivo y APIs de WhatsApp Business exigen que cada teléfono tenga formato internacional continuo (código de país + número local sin espacios ni guiones). Esta herramienta limpia miles de registros en segundos sin instalar programas.</p>
+    </div>
+</div>
+
+<script>
+    const FREE_LIMIT = 50;
+    let cleanList = [];
+    let isPro = localStorage.getItem('wa_pro_unlocked') === 'true';
+
+    const dropZone = document.getElementById('dropZone');
+    const fileInput = document.getElementById('fileInput');
+    const fileLoadedName = document.getElementById('fileLoadedName');
+    const rawNumbers = document.getElementById('rawNumbers');
+    const processBtn = document.getElementById('processBtn');
+    const resultsBox = document.getElementById('resultsBox');
+    const validCount = document.getElementById('validCount');
+    const invalidCount = document.getElementById('invalidCount');
+    const previewBody = document.querySelector('#previewTable tbody');
+    const downloadBtn = document.getElementById('downloadBtn');
+    const paywallBox = document.getElementById('paywallBox');
+    const extraCount = document.getElementById('extraCount');
+    const payBtn = document.getElementById('payBtn');
+    const unlockBtn = document.getElementById('unlockBtn');
+
+    payBtn.addEventListener('click', () => {
+        if (typeof gtag === 'function') { gtag('event', 'clic_pago_whatsapp'); }
+        const p1 = 'https://paypal.';
+        const p2 = 'me/JuniorCarreroVasquez?locale.x=es_XC&country.x=NI';
+        window.open(p1 + p2, '_blank');
+    });
+
+    dropZone.addEventListener('click', () => fileInput.click());
+    fileInput.addEventListener('change', async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        if (!window.XLSX) {
+            alert('Cargando lector de Excel, intenta en 2 segundos.');
+            return;
+        }
+        fileLoadedName.textContent = `📄 Archivo cargado: ${file.name}`;
+        const data = await file.arrayBuffer();
+        const wb = XLSX.read(data);
+        const ws = wb.Sheets[wb.SheetNames[0]];
+        const rows = XLSX.utils.sheet_to_json(ws, { header: 1 });
+        
+        let extracted = [];
+        rows.forEach(row => {
+            row.forEach(cell => {
+                if (cell !== null && cell !== undefined) {
+                    const str = String(cell).trim();
+                    if (/\d{6,}/.test(str.replace(/\D/g, ''))) {
+                        extracted.push(str);
+                    }
+                }
+            });
+        });
+        rawNumbers.value = extracted.join('\n');
+    });
+
+    processBtn.addEventListener('click', () => {
+        const lines = rawNumbers.value.split(/\r?\n/).map(l => l.trim()).filter(l => l !== '');
+        if (lines.length === 0) {
+            alert('Pega algunos números o sube un archivo Excel/CSV primero.');
+            return;
+        }
+
+        const code = document.getElementById('countryCode').value.trim();
+        const minLen = parseInt(document.getElementById('minDigits').value) || 8;
+        const dedup = document.getElementById('optDedup').checked;
+        const usePlus = document.getElementById('optPlus').checked;
+        const removeZero = document.getElementById('optRemoveZero').checked;
+
+        const seen = new Set();
+        cleanList = [];
+        let discarded = 0;
+
+        lines.forEach(raw => {
+            let digits = raw.replace(/\D/g, '');
+            if (removeZero) {
+                digits = digits.replace(/^0+/, '');
+            }
+            if (code && !digits.startsWith(code) && digits.length <= 10) {
+                digits = code + digits;
+            }
+            if (digits.length < minLen || digits.length > 15) {
+                discarded++;
+                return;
+            }
+            if (dedup && seen.has(digits)) {
+                discarded++;
+                return;
+            }
+            seen.add(digits);
+            cleanList.push(usePlus ? `+${digits}` : digits);
+        });
+
+        if (typeof gtag === 'function') { gtag('event', 'limpiar_whatsapp'); }
+        renderResults(discarded);
+    });
+
+    function renderResults(discarded) {
+        resultsBox.style.display = 'block';
+        validCount.textContent = cleanList.length;
+        invalidCount.textContent = discarded;
+        previewBody.innerHTML = '';
+
+        cleanList.slice(0, 10).forEach((num, i) => {
+            const cleanDigits = num.replace(/\D/g, '');
+            const tr = document.createElement('tr');
+            const waLink = 'https://wa.' + 'me/' + cleanDigits;
+            tr.innerHTML = `<td>${i + 1}</td><td><strong>${num}</strong></td><td><a href="${waLink}" target="_blank">Probar chat</a></td>`;
+            previewBody.appendChild(tr);
+        });
+
+        if (isPro) {
+            downloadBtn.textContent = `Descargar Excel Completo (${cleanList.length} contactos - Pro Activo)`;
+            paywallBox.style.display = 'none';
+        } else if (cleanList.length > FREE_LIMIT) {
+            downloadBtn.textContent = `Descargar Muestra Gratuita (${FREE_LIMIT} de ${cleanList.length} contactos)`;
+            extraCount.textContent = cleanList.length - FREE_LIMIT;
+            paywallBox.style.display = 'block';
+        } else {
+            downloadBtn.textContent = `Descargar Excel Limpio (${cleanList.length} contactos)`;
+            paywallBox.style.display = 'none';
+        }
+    }
+
+    downloadBtn.addEventListener('click', () => {
+        if (!window.XLSX) return;
+        if (typeof gtag === 'function') { gtag('event', 'descargar_whatsapp_excel'); }
+        const toExport = isPro ? cleanList : cleanList.slice(0, FREE_LIMIT);
+        const rows = [['Telefono_WhatsApp'], ...toExport.map(n => [n])];
+        const ws = XLSX.utils.aoa_to_sheet(rows);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, "Contactos_WhatsApp");
+        XLSX.writeFile(wb, "Contactos_WhatsApp_Limpios.xlsx");
+    });
+
+    unlockBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        const pass = prompt('Ingresa tu código de activación Pro:');
+        if (pass && pass.trim().toUpperCase() === 'WA2026') {
+            localStorage.setItem('wa_pro_unlocked', 'true');
+            isPro = true;
+            alert('¡Acceso ilimitado activado! Ya puedes descargar toda tu lista.');
+            renderResults(parseInt(invalidCount.textContent));
+        } else if (pass) {
+            alert('Código inválido.');
+        }
+    });
+</script>
+
+</body>
+</html>
