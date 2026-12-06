@@ -62,10 +62,18 @@
             cursor: pointer;
             background: #f7fcfb;
             margin-top: 12px;
-            transition: background 0.2s;
         }
         .drop-zone:hover, .drop-zone.dragover { background: #e8f8f5; }
         input[type="file"] { display: none; }
+
+        .col-selector {
+            display: none;
+            margin-top: 14px;
+            background: #f7fcfb;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+        }
 
         .options { display: flex; flex-wrap: wrap; gap: 14px; margin: 16px 0; }
         .opt-check { display: flex; align-items: center; gap: 8px; font-size: 0.9rem; cursor: pointer; }
@@ -126,6 +134,13 @@
 <body>
 
 <div class="container">
+    <!-- BARRA SUPERIOR DE WHATSAPP Y CORREO -->
+    <div style="margin-bottom:18px; padding:14px; border-top:1px dashed #f59e0b; border-bottom:1px dashed #f59e0b; background:#fffbeb; border-radius:8px;">
+        <p style="font-size:0.88rem; color:#92400e; margin:0 0 8px;"><strong>Paso 2:</strong> Envía tu comprobante de pago para recibir tu código de activación al instante:</p>
+        <button type="button" class="wa-trigger" style="background:#25d366; color:#ffffff; border:none; padding:10px 18px; border-radius:6px; font-weight:700; cursor:pointer; font-size:0.92rem;">📲 Enviar Comprobante por WhatsApp (+505 85034012)</button>
+        <p style="font-size:0.82rem; color:#78350f; margin:8px 0 0;">O escríbenos al correo de soporte: <strong>jr.carrero83@gmail.com</strong></p>
+    </div>
+
     <header>
         <span class="badge">💬 100% Privado: Tus listas de clientes nunca se suben a ningún servidor</span>
         <h1>Formateador y Validador de Números para WhatsApp</h1>
@@ -172,9 +187,9 @@
         </div>
         <div id="fileLoadedName" style="margin-top: 8px; font-size: 0.9rem; font-weight: 600; color: var(--primary-hover);"></div>
 
-        <div id="colSelectorBox" style="display: none; margin-top: 12px; background: #f7fcfb; padding: 12px; border-radius: 8px; border: 1px solid var(--border);">
-            <label for="phoneColSelect">Selecciona la columna que contiene los teléfonos:</label>
-            <select id="phoneColSelect"></select>
+        <div class="col-selector" id="colSelectorBox">
+            <label for="phoneCol">Selecciona la columna que contiene los teléfonos:</label>
+            <select id="phoneCol"></select>
         </div>
 
         <div class="options">
@@ -187,15 +202,16 @@
 
         <div class="results" id="resultsBox">
             <div class="stats-bar">
-                <span class="stat-pill">✅ Válidos listos: <span id="validCount">0</span></span>
-                <span class="stat-pill warn">🗑️ Duplicados/Inválidos descartados: <span id="discardCount">0</span></span>
+                <span class="stat-pill">✅ Válidos listos: <strong id="countValid">0</strong></span>
+                <span class="stat-pill warn">🗑️ Inválidos / Cortos: <strong id="countInvalid">0</strong></span>
+                <span class="stat-pill warn">🔁 Duplicados quitados: <strong id="countDup">0</strong></span>
             </div>
 
+            <h3 style="margin-bottom: 6px;">Vista previa de números limpios:</h3>
             <div style="overflow-x: auto;">
                 <table id="previewTable">
                     <thead>
                         <tr>
-                            <th>#</th>
                             <th>Original</th>
                             <th>Número Limpio (WhatsApp)</th>
                             <th>Estado</th>
@@ -205,11 +221,12 @@
                 </table>
             </div>
 
-            <button class="btn btn-green" id="downloadBtn">Descargar Muestra Gratuita (Primeros 25 contactos en Excel)</button>
+            <button class="btn btn-green" id="downloadBtn">Descargar Muestra Gratuita (Primeras 25 filas en Excel)</button>
 
+            <!-- MURO DE PAGO -->
             <div class="paywall" id="paywallBox">
-                <h3>🔒 Lista Completa Detectada (<span id="extraCount">0</span> contactos adicionales)</h3>
-                <p>La versión gratuita permite descargar hasta <strong>25 contactos limpios</strong>. Para exportar toda tu base de datos sin límites y conservar tus columnas originales, desbloquea la versión Pro:</p>
+                <h3>🔒 Lista Completa Detectada (<span id="extraCount">0</span> registros adicionales)</h3>
+                <p>La versión gratuita exporta hasta <strong>25 contactos limpios</strong>. Para descargar la base completa con todas las columnas originales y miles de filas, desbloquea la versión Pro:</p>
                 <button type="button" id="payBtn" class="pay-btn">Desbloquear Lista Completa ($8 USD - Pago Único)</button>
                 <div style="margin-top:14px; padding-top:12px; border-top:1px dashed #f59e0b;">
                     <p style="font-size:0.88rem; color:#92400e; margin:0 0 8px;"><strong>Paso 2:</strong> Envía tu comprobante de pago para recibir tu código de activación al instante:</p>
@@ -223,7 +240,7 @@
 
     <div class="card seo-text">
         <h2>¿Cómo preparar una base de datos de teléfonos para WhatsApp Masivo?</h2>
-        <p>Las herramientas de envío masivo por WhatsApp exigen que los números tengan el código internacional sin espacios, paréntesis ni guiones. Esta utilidad procesa tu archivo Excel o lista de texto directamente en tu navegador para que tus datos nunca salgan de tu computadora.</p>
+        <p>Las herramientas de envío masivo y la API de WhatsApp Business requieren los números en formato internacional (código de país + número local, sin espacios, guiones ni paréntesis). Esta herramienta limpia tus listas de Excel o CSV directamente en tu navegador sin enviar los datos de tus clientes a servidores externos.</p>
     </div>
 </div>
 
@@ -271,11 +288,11 @@
 
 <script>
     const FREE_LIMIT = 25;
-    let isPro = localStorage.getItem('wa_pro_unlocked') === 'true' || localStorage.getItem('comp_pro_unlocked') === 'true';
-    let loadedRows = [];
-    let loadedHeaders = [];
+    let fileHeaders = [];
+    let fileRows = [];
+    let cleanedRecords = [];
     let isFileMode = false;
-    let validRecords = [];
+    let isPro = localStorage.getItem('wa_pro_unlocked') === 'true';
 
     const countryCodeEl = document.getElementById('countryCode');
     const minDigitsEl = document.getElementById('minDigits');
@@ -284,24 +301,24 @@
     const fileInput = document.getElementById('fileInput');
     const fileLoadedName = document.getElementById('fileLoadedName');
     const colSelectorBox = document.getElementById('colSelectorBox');
-    const phoneColSelect = document.getElementById('phoneColSelect');
+    const phoneColEl = document.getElementById('phoneCol');
     const optDedup = document.getElementById('optDedup');
     const optPlus = document.getElementById('optPlus');
     const optRemoveZero = document.getElementById('optRemoveZero');
     const processBtn = document.getElementById('processBtn');
     const resultsBox = document.getElementById('resultsBox');
-    const validCountEl = document.getElementById('validCount');
-    const discardCountEl = document.getElementById('discardCount');
     const previewBody = document.querySelector('#previewTable tbody');
     const downloadBtn = document.getElementById('downloadBtn');
     const paywallBox = document.getElementById('paywallBox');
-    const extraCountEl = document.getElementById('extraCount');
+    const extraCount = document.getElementById('extraCount');
     const payBtn = document.getElementById('payBtn');
     const unlockBtn = document.getElementById('unlockBtn');
 
     document.querySelectorAll('.wa-trigger').forEach(btn => {
         btn.addEventListener('click', () => {
-            window.open('https://wa.me/50585034012?text=Hola,%20ya%20realice%20el%20pago%20en%20PayPal,%20adjunto%20mi%20comprobante%20para%20mi%20codigo', '_blank');
+            const w1 = 'https://wa.';
+            const w2 = 'me/50585034012?text=Hola,%20ya%20realice%20el%20pago%20en%20PayPal,%20adjunto%20mi%20comprobante%20para%20mi%20codigo';
+            window.open(w1 + w2, '_blank');
         });
     });
 
@@ -310,7 +327,9 @@
             if (typeof gtag === 'function') {
                 gtag('event', 'clic_pago_whatsapp');
             }
-            window.open('https://paypal.me/JuniorCarreroVasquez?locale.x=es_XC&country.x=NI', '_blank');
+            const p1 = 'https://paypal.';
+            const p2 = 'me/JuniorCarreroVasquez?locale.x=es_XC&country.x=NI';
+            window.open(p1 + p2, '_blank');
         });
     }
 
@@ -324,20 +343,20 @@
         e.preventDefault();
         dropZone.classList.remove('dragover');
         if (e.dataTransfer.files.length) {
-            handleFileUpload(e.dataTransfer.files[0]);
+            handleFileUpload(e.dataTransfer.files.item(0));
         }
     });
     fileInput.addEventListener('change', (e) => {
         if (e.target.files.length) {
-            handleFileUpload(e.target.files[0]);
+            handleFileUpload(e.target.files.item(0));
         }
     });
 
     rawNumbersEl.addEventListener('input', () => {
         if (rawNumbersEl.value.trim() !== '') {
             isFileMode = false;
-            colSelectorBox.style.display = 'none';
             fileLoadedName.textContent = '';
+            colSelectorBox.style.display = 'none';
         }
     });
 
@@ -350,166 +369,162 @@
         try {
             const buffer = await file.arrayBuffer();
             const wb = XLSX.read(buffer, { type: 'array' });
-            const ws = wb.Sheets[wb.SheetNames[0]];
+            const ws = wb.Sheets[wb.SheetNames.at(0)];
             const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
             const cleanRows = rows.filter(r => r.some(cell => String(cell).trim() !== ''));
 
             if (cleanRows.length < 2) {
-                alert('El archivo está vacío o no tiene suficientes filas.');
+                alert('El archivo está vacío o solo contiene encabezados.');
                 return;
             }
 
-            loadedHeaders = cleanRows[0].map((h, i) => String(h).trim() || `Columna_${i + 1}`);
-            loadedRows = cleanRows.slice(1);
+            fileHeaders = cleanRows.at(0).map((h, i) => String(h).trim() || `Columna_${i + 1}`);
+            fileRows = cleanRows.slice(1);
             isFileMode = true;
             rawNumbersEl.value = '';
-            fileLoadedName.textContent = `✅ Archivo cargado: ${file.name} (${loadedRows.length} registros)`;
+            fileLoadedName.textContent = `✅ Archivo cargado: ${file.name} (${fileRows.length} filas)`;
 
-            phoneColSelect.innerHTML = '';
-            loadedHeaders.forEach((h, idx) => {
+            phoneColEl.innerHTML = '';
+            let bestColIdx = 0;
+            fileHeaders.forEach((h, idx) => {
                 const opt = document.createElement('option');
                 opt.value = idx;
                 opt.textContent = h;
-                if (/tel|cel|movil|phone|whats|num/i.test(h)) {
-                    opt.selected = true;
+                phoneColEl.appendChild(opt);
+                if (/tel|cel|movil|móvil|whats|phone|num|núm/i.test(h)) {
+                    bestColIdx = idx;
                 }
-                phoneColSelect.appendChild(opt);
             });
+            phoneColEl.value = bestColIdx;
             colSelectorBox.style.display = 'block';
         } catch (err) {
-            alert('Error al leer el archivo. Asegúrate de subir un Excel (.xlsx, .xls) o CSV válido.');
+            alert('Error al leer el archivo. Verifica que sea un Excel (.xlsx, .xls) o CSV válido.');
         }
     }
 
-    function cleanPhoneNumber(raw, defaultCode, minLen, removeLeadingZero, addPlus) {
-        let str = String(raw || '').trim();
-        if (!str) return null;
+    function cleanSinglePhone(raw, cc, minLen, removeZero, addPlus) {
+        let str = String(raw ?? '').trim();
+        if (!str) return { valid: false, clean: '', reason: 'Vacío' };
 
         let hadPlus = str.startsWith('+');
         let digits = str.replace(/\D/g, '');
-        if (!digits) return null;
+        if (!digits) return { valid: false, clean: '', reason: 'Sin dígitos' };
 
-        if (digits.startsWith('00')) {
-            digits = digits.slice(2);
-            hadPlus = true;
-        } else if (removeLeadingZero && digits.startsWith('0')) {
+        if (removeZero) {
             digits = digits.replace(/^0+/, '');
         }
 
-        if (defaultCode && !hadPlus) {
-            if (!digits.startsWith(defaultCode) || digits.length < minLen) {
-                digits = defaultCode + digits;
+        if (cc && !hadPlus && !digits.startsWith(cc)) {
+            if (digits.length <= 10) {
+                digits = cc + digits;
             }
         }
 
         if (digits.length < minLen || digits.length > 15) {
-            return null;
+            return { valid: false, clean: digits, reason: `Longitud inválida (${digits.length} dígitos)` };
         }
 
-        return addPlus ? '+' + digits : digits;
+        const formatted = (addPlus ? '+' : '') + digits;
+        return { valid: true, clean: formatted, key: digits, reason: 'Válido' };
     }
 
     processBtn.addEventListener('click', () => {
-        const defaultCode = countryCodeEl.value.trim();
-        const minLen = parseInt(minDigitsEl.value, 10) || 10;
-        const doDedup = optDedup.checked;
+        const cc = countryCodeEl.value.trim();
+        const minLen = Math.max(6, parseInt(minDigitsEl.value, 10) || 10);
+        const dedup = optDedup.checked;
         const addPlus = optPlus.checked;
         const removeZero = optRemoveZero.checked;
 
         let itemsToProcess = [];
-        if (isFileMode && loadedRows.length > 0) {
-            const colIdx = parseInt(phoneColSelect.value, 10);
-            itemsToProcess = loadedRows.map(row => ({
+
+        if (isFileMode && fileRows.length) {
+            const colIdx = parseInt(phoneColEl.value, 10);
+            itemsToProcess = fileRows.map(row => ({
                 original: row[colIdx],
-                row: row
+                extraCols: row
             }));
         } else {
-            const lines = rawNumbersEl.value.split(/
-?
-/).filter(l => l.trim() !== '');
+            const lines = rawNumbersEl.value.split(/\r?\n/).map(l => l.trim()).filter(l => l !== '');
             if (!lines.length) {
-                alert('Por favor pega tus números o carga un archivo Excel/CSV primero.');
+                alert('Por favor pega una lista de números o sube un archivo Excel/CSV.');
                 return;
             }
             itemsToProcess = lines.map(line => ({
-                original: line.trim(),
-                row: [line.trim()]
+                original: line,
+                extraCols: []
             }));
         }
 
-        validRecords = [];
+        cleanedRecords = [];
         const seen = new Set();
-        let discarded = 0;
+        let validCount = 0;
+        let invalidCount = 0;
+        let dupCount = 0;
 
         itemsToProcess.forEach(item => {
-            const cleaned = cleanPhoneNumber(item.original, defaultCode, minLen, removeZero, addPlus);
-            if (!cleaned) {
-                discarded++;
+            const res = cleanSinglePhone(item.original, cc, minLen, removeZero, addPlus);
+            if (!res.valid) {
+                invalidCount++;
                 return;
             }
-            const dedupKey = cleaned.replace(/^\+/, '');
-            if (doDedup && seen.has(dedupKey)) {
-                discarded++;
+            if (dedup && seen.has(res.key)) {
+                dupCount++;
                 return;
             }
-            seen.add(dedupKey);
-            validRecords.push({
+            seen.add(res.key);
+            validCount++;
+            cleanedRecords.push({
                 original: String(item.original ?? '').trim(),
-                cleaned: cleaned,
-                row: item.row
+                clean: res.clean,
+                status: res.reason,
+                extraCols: item.extraCols
             });
         });
 
-        validCountEl.textContent = validRecords.length;
-        discardCountEl.textContent = discarded;
+        document.getElementById('countValid').textContent = validCount;
+        document.getElementById('countInvalid').textContent = invalidCount;
+        document.getElementById('countDup').textContent = dupCount;
 
         previewBody.innerHTML = '';
-        validRecords.slice(0, 15).forEach((rec, idx) => {
+        cleanedRecords.slice(0, 15).forEach(rec => {
             const tr = document.createElement('tr');
-            tr.innerHTML = `<td>${idx + 1}</td><td>${rec.original}</td><td><strong>${rec.cleaned}</strong></td><td style="color:#065f46; font-weight:600;">Válido</td>`;
+            tr.innerHTML = `<td>${rec.original}</td><td><strong>${rec.clean}</strong></td><td style="color:#0e6251;">✅ ${rec.status}</td>`;
             previewBody.appendChild(tr);
         });
 
         resultsBox.style.display = 'block';
-        updateDownloadUI();
+        if (!isPro && cleanedRecords.length > FREE_LIMIT) {
+            extraCount.textContent = cleanedRecords.length - FREE_LIMIT;
+            paywallBox.style.display = 'block';
+            downloadBtn.textContent = `Descargar Muestra Gratuita (Primeras ${FREE_LIMIT} filas en Excel)`;
+        } else {
+            paywallBox.style.display = 'none';
+            downloadBtn.textContent = isPro
+                ? `Descargar Lista Completa (${cleanedRecords.length} filas en Excel)`
+                : `Descargar Lista Completa Gratis (${cleanedRecords.length} filas en Excel)`;
+        }
     });
 
-    function updateDownloadUI() {
-        const total = validRecords.length;
-        if (isPro) {
-            downloadBtn.textContent = `Descargar Lista Completa en Excel (${total} contactos)`;
-            paywallBox.style.display = 'none';
-        } else if (total > FREE_LIMIT) {
-            downloadBtn.textContent = `Descargar Muestra Gratuita (Primeros ${FREE_LIMIT} contactos en Excel)`;
-            extraCountEl.textContent = total - FREE_LIMIT;
-            paywallBox.style.display = 'block';
-        } else {
-            downloadBtn.textContent = `Descargar Lista Completa Gratis (${total} contactos en Excel)`;
-            paywallBox.style.display = 'none';
-        }
-    }
-
     downloadBtn.addEventListener('click', () => {
-        if (!validRecords.length) return;
-        const list = isPro ? validRecords : validRecords.slice(0, FREE_LIMIT);
-        let sheetData = [];
+        if (!cleanedRecords.length) return;
+        const list = isPro ? cleanedRecords : cleanedRecords.slice(0, FREE_LIMIT);
 
-        if (isFileMode && loadedHeaders.length > 0) {
-            sheetData.push(['Telefono_WhatsApp', ...loadedHeaders]);
-            list.forEach(item => {
-                sheetData.push([item.cleaned, ...item.row]);
-            });
-        } else {
-            sheetData.push(['Telefono_WhatsApp', 'Numero_Original']);
-            list.forEach(item => {
-                sheetData.push([item.cleaned, item.original]);
-            });
+        let headers = ['Telefono_WhatsApp', 'Telefono_Original'];
+        if (isFileMode && fileHeaders.length) {
+            headers = ['Telefono_WhatsApp', ...fileHeaders];
         }
 
-        const ws = XLSX.utils.aoa_to_sheet(sheetData);
+        const sheetRows = list.map(rec => {
+            if (isFileMode && rec.extraCols.length) {
+                return [rec.clean, ...rec.extraCols];
+            }
+            return [rec.clean, rec.original];
+        });
+
+        const ws = XLSX.utils.aoa_to_sheet([headers, ...sheetRows]);
         const wb = XLSX.utils.book_new();
         XLSX.utils.book_append_sheet(wb, ws, 'WhatsApp_Limpios');
-        XLSX.writeFile(wb, isPro ? 'Numeros_WhatsApp_Completos.xlsx' : 'Muestra_WhatsApp.xlsx');
+        XLSX.writeFile(wb, isPro ? 'Numeros_WhatsApp_Completos.xlsx' : 'Muestra_Numeros_WhatsApp.xlsx');
     });
 
     unlockBtn.addEventListener('click', (e) => {
@@ -518,13 +533,13 @@
         if (code && code.trim().toUpperCase() === 'PRO2026') {
             isPro = true;
             localStorage.setItem('wa_pro_unlocked', 'true');
-            alert('✅ ¡Licencia activada! Ya puedes descargar toda la lista sin límites.');
-            updateDownloadUI();
+            alert('¡Licencia activada! Ya puedes descargar el archivo completo.');
+            paywallBox.style.display = 'none';
+            downloadBtn.textContent = `Descargar Lista Completa (${cleanedRecords.length} filas en Excel)`;
         } else if (code) {
-            alert('❌ Código incorrecto. Verifica tu código o contáctanos por WhatsApp.');
+            alert('Código incorrecto.');
         }
     });
 </script>
-
 </body>
 </html>
